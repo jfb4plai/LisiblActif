@@ -36,9 +36,9 @@ RÈGLES D'ÉCRITURE ABSOLUES :
         'anthropic-version': '2023-06-01',
       },
       body: JSON.stringify({
-        model: 'claude-haiku-4-5-20251001',
-        max_tokens: 2000,
-        temperature: 0,
+        model: 'claude-haiku-5-5',
+        thinking: { type: 'disabled' },
+        max_tokens: 2700,
         system: systemPrompt,
         messages: [{ role: 'user', content: texte }],
       }),
@@ -53,6 +53,7 @@ RÈGLES D'ÉCRITURE ABSOLUES :
     }
 
     const data = await response.json()
+    if (data.stop_reason === 'refusal') return res.status(502).json({ error: "L’IA a refusé de traiter ce contenu. Reformulez votre demande." })
     const texteReecrit = data.content?.[0]?.text ?? ''
     return res.status(200).json({ texteReecrit })
 
